@@ -396,7 +396,7 @@ line of at most 60 characters; null or empty takes it off) and delete.
 How a host draws a board: the native board of the Paseo plugin follows this closely, the Claude Code pane as far as
 its elements go. The rules without a UI are in `shared/board/` (`types.ts`, `logic.ts`, `pin-ui.ts`).
 
-The board fills its panel: a header with the board name and the counts (waiting, queued), then three regions that
+The board fills its panel: a header with the counts (waiting, queued), then three regions that
 each scroll on their own. The header has no Go: a queued answer goes to the agent when it is idle (section 4).
 
 - Important, at the top, without a heading: the critical pins. It takes no space while there are none and at most
@@ -407,7 +407,7 @@ each scroll on their own. The header has no Go: a queued answer goes to the agen
   pin. A dismissed status pin disappears at once.
 
 Pins are compact, about as dense as a terse numbered list in a chat. A pin shows no kind label, pin ID or session
-name (the board header names the session); the coloured left edge tells the kind. Its first line is the summary, with
+name; the coloured left edge tells the kind. Its first line is the summary, with
 a lead-in before a colon in bold, then the relative age (`now`, `5m`, `3h`, `2d`, then the date), and on the right the
 actions of the kind as small icon buttons with tooltips and accessible names, always in this order from left to right:
 the check (send, done or approve), reply, rephrase (a speech bubble with a circular arrow), then dismiss, or reject
@@ -469,7 +469,7 @@ The plugin in `paseo/`, Paseo 0.18.0 or later; details in [paseo/README.md](../p
   through the paseo CLI since the plugin SDK can't write labels; an empty value means no board. A label set by hand
   is a transfer; labels found at start are not.
 - **Panel**: a composer pill "Pinboard" on every agent that owns a board, with a dot while something is unseen,
-  opens the agent panel `board` in a pane right of the chat (a tab on Paseo before 0.19): the board drawn with React Native components, in every Paseo client. Board, drafts,
+  opens a board panel in a pane right of the chat that follows the chat in focus (on Paseo before 0.19 the agent panel `board`, as a tab): the board drawn with React Native components, in every Paseo client. Board, drafts,
   answers and images go through the plugin server (`board.watch`, `pin.draft`, `pin.answer`, `pin.seen`,
   `pin.attachment`). Links: an agent of this daemon opens, a URL or GitHub commit opens outside, the rest is copied.
 - **Delivery**: `agents.ref(owner).send(text)`, following the agent status of the daemon. After a send the owner

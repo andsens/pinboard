@@ -6,6 +6,7 @@ import type { Board } from "./board/types";
 export const BOARD_LABEL = "pinboard.board";
 
 export const BOARD_PANEL = "board";
+export const FOLLOWING_PANEL = "following-board";
 
 export const BoardSummarySchema = z.object({
   id: z.string(),

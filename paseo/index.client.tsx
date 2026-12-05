@@ -1,19 +1,28 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
-import { BoardPanel } from "./client/board-panel";
+import { BoardPanel, FollowingBoardPanel } from "./client/board-panel";
 import { ICON, PinWithDot } from "./client/pill-icon";
 import { type Placement, placeBoard } from "./client/placements";
 import { BoardPills, type PillTarget, followAgents, pillText } from "./client/session-pills";
 import { SettingsScreen } from "./client/settings-screen";
 import { waitForPlugin } from "./client/wait-for-plugin";
-import { BOARD_PANEL, boardsSubscription, storeRpc } from "./shared/contracts";
+import { BOARD_PANEL, FOLLOWING_PANEL, boardsSubscription, storeRpc } from "./shared/contracts";
 
 const pillLook = (target: PillTarget) => ({ ...pillText(target), icon: target.unseen ? PinWithDot : ICON });
 
 export default function contribute(client: PluginClientContext) {
   client.addSettingsScreen({ id: "pinboard", title: "Pinboard", icon: ICON, Component: SettingsScreen });
-  client.addAgentPanel({ id: BOARD_PANEL, title: "Pinboard", icon: ICON, locations: ["workspace", "explorer"], Component: BoardPanel });
+  client.addAgentPanel({ id: BOARD_PANEL, title: "Pinboard", icon: ICON, Component: BoardPanel });
   // Hosts before 0.19 have no workspace layout: there the board opens as a tab.
   const arranges = typeof client.workspaceLayout === "function";
+  if (arranges) {
+    client.addWorkspacePanel({
+      id: FOLLOWING_PANEL,
+      title: "Pinboard",
+      icon: ICON,
+      locations: ["workspace", "explorer"],
+      Component: FollowingBoardPanel,
+    });
+  }
   const place = (workspaceId: string, agentId: string, where: Placement) =>
     arranges
       ? placeBoard(client.workspaceLayout(workspaceId), agentId, where)

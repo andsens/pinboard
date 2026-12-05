@@ -13,8 +13,7 @@ itself with the board library of `board/`, and gives every agent the pinboard to
 | `server/boards.ts` | The board list, read again after each change of the store |
 | `server/board-feed.ts` | The board of each agent with an open board panel, read when it changes (`board.watch`) |
 | `server/labels.ts` | Mirroring board owners onto the label `pinboard.board`; a label set by hand is a transfer |
-| `server/names.ts` | Naming each board after the session that owns it |
-| `server/agents.ts` | Watching the agents of the daemon and their status, for the mirrors and delivery |
+| `server/agents.ts` | Watching the agents of the daemon and their status, for the label mirror and delivery |
 | `server/deliver.ts` | Implicit Go: the queue of a board to its owner once the owner is idle and the board quiet for 3 seconds; flush, send, unflush on a failed send |
 | `server/paseo-cli.ts`, `server/default-paseo.ts` | Finding the paseo CLI of the Paseo app the daemon runs from, else `paseo` on the PATH; the backoff of failed label writes |
 | `server/version.ts` | The release of this copy, which the release workflow writes; named in the log |
@@ -23,14 +22,17 @@ itself with the board library of `board/`, and gives every agent the pinboard to
 | `client/board/` | The native board: regions, pins, drafts and answers, pins that linger after they leave, seen reports, colours |
 | `client/session-pills.ts` | One composer pill per agent that owns a board, following agents and boards |
 | `client/placements.ts` | Where the board opens: beside the chat, as a tab, in the Explorer |
+| `client/follow.ts` | Which agent chat the following board goes by |
 | `client/pill-icon.tsx` | The pin icon, and the pin icon with the dot for a board with something unseen |
 | `client/settings-screen.tsx` | Settings: state directory, paseo CLI |
 | `client/wait-for-plugin.ts` | Retrying an RPC while the plugin server starts |
 
-Surfaces (`index.client.tsx`): the composer pill "Pinboard" on each agent that owns a board opens the agent panel
-`board` in a pane to the right of the chat (`client/placements.ts`); the Command Center item "Pinboard: this agent's
-board" does the same, and two more open it as a tab or in the Explorer. Paseo before 0.19 has no workspace layout,
-and a phone has one pane: there the board opens as a tab. The panel draws the board with React
+Surfaces (`index.client.tsx`): the composer pill "Pinboard" on each agent that owns a board opens the workspace panel
+`following-board` in a pane to the right of the chat (`client/placements.ts`) and leaves the focus in the chat. That
+panel has one tab per workspace and shows the board of the agent chat that had focus last (`client/follow.ts`). The
+Command Center item "Pinboard: this agent's board" does the same; two more open the following board in the Explorer,
+or the agent panel `board`, the board of that one agent, as a tab. Paseo before 0.19 has no workspace layout, and a
+phone has one pane: there the pill opens the agent panel as a tab. The panel draws the board with React
 Native components, so it works in every Paseo client: desktop, web, iOS and Android, on the daemon host or
 remote. The board comes from the plugin server (`board.watch`), and drafts and answers go back through it to the
 store. Image attachments come through the plugin server too (`pin.attachment`); one that can't be drawn says so. A
@@ -64,13 +66,13 @@ The plugin server opens the store of the library on the state directory once, at
 It is the one process that writes there, which the Node storage of the library needs. The store reports each of its
 changes with the board; the plugin then reads that board again for the list (the whole list only when a board was
 created, deleted, renamed or got another owner; a burst gathered into one read) and for each open panel that shows
-it, and passes both on to the pills, the panels, the label and name mirrors and delivery. A store that can't be opened
+it, and passes both on to the pills, the panels, the label mirror and delivery. A store that can't be opened
 is tried again on the next use (an RPC, a subscription, a tool call), and the error shows in the panel and in
 `paseo plugin logs`. When a changed State setting names a directory whose store can't be opened, everything stays on
 the directory before, with a line in the log, until the setting changes again; answers a failed send could not put
 back still go to the store they came from.
 
-The server context of a plugin has no Paseo client, so delivery and the label and name mirrors start with the first
+The server context of a plugin has no Paseo client, so delivery and the label mirror start with the first
 agent open, RPC or subscription. After a reload of the plugin that is the hook Paseo runs again for each open agent
 before its next prompt or tool call, or an open panel.
 

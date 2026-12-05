@@ -1,7 +1,15 @@
-import { type PluginAgentPanelProps, type PluginHostProps, openExternalUrl, useAgents, useRpc } from "@getpaseo/plugin/client";
+import {
+  type PluginAgentPanelProps,
+  type PluginHostProps,
+  type PluginWorkspacePanelProps,
+  openExternalUrl,
+  useAgents,
+  useRpc,
+  useWorkspaceLayout,
+} from "@getpaseo/plugin/client";
 import { copyText, useToast } from "@getpaseo/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { Link } from "../shared/board/types";
 import { storeRpc } from "../shared/contracts";
@@ -9,6 +17,7 @@ import { palette } from "./board/colors";
 import { NativeBoard } from "./board/native-board";
 import type { PinEnv } from "./board/pin-card";
 import { useBoard } from "./board/use-board";
+import { focusedAgent, shownAgent } from "./follow";
 import { linkAction } from "./links";
 import { waitForPlugin } from "./wait-for-plugin";
 
@@ -32,17 +41,36 @@ function useStore() {
   });
 }
 
-export function BoardPanel(props: PluginAgentPanelProps) {
+type BoardProps = Pick<PluginAgentPanelProps, "theme" | "layout" | "navigation"> & { agentId: string };
+
+export function BoardPanel({ theme, layout, navigation, params }: PluginAgentPanelProps) {
+  return <Board theme={theme} layout={layout} navigation={navigation} agentId={params.agentId} />;
+}
+
+/** One tab per workspace, showing the board of the agent chat the user was in last. */
+export function FollowingBoardPanel({ theme, layout, navigation, workspaceId }: PluginWorkspacePanelProps) {
+  const focused = useWorkspaceLayout(workspaceId, focusedAgent);
+  const shown = useWorkspaceLayout(workspaceId, shownAgent);
+  const [last, setLast] = useState<string | null>(null);
+  useEffect(() => {
+    if (focused) setLast(focused);
+  }, [focused]);
+  const agentId = focused ?? last ?? shown;
+  if (!agentId) return <Message theme={theme} text="The board of an agent shows here once its chat is in focus." />;
+  return <Board key={agentId} theme={theme} layout={layout} navigation={navigation} agentId={agentId} />;
+}
+
+function Board(props: BoardProps) {
   const store = useStore();
   const { theme } = props;
   if (store.isError) return <Message theme={theme} text={store.error instanceof Error ? store.error.message : String(store.error)} />;
   if (!store.data) return <Message theme={theme} text={STARTING} />;
-  return <LoadedPanel {...props} />;
+  return <LoadedBoard {...props} />;
 }
 
 /** Mounted once the plugin server has answered: a subscription opened earlier would stay closed. */
-function LoadedPanel({ theme, layout, navigation, params }: PluginAgentPanelProps) {
-  const board = useBoard(params.agentId);
+function LoadedBoard({ theme, layout, navigation, agentId }: BoardProps) {
+  const board = useBoard(agentId);
   const toast = useToast();
   const agents = useAgents();
   const agentIds = useRef(new Set<string>());

@@ -1,9 +1,8 @@
 import type { PluginHandlerContext } from "@getpaseo/plugin/server";
 import type { StatusAgent } from "./deliver";
 import type { LabelledAgent } from "./labels";
-import type { TitledAgent } from "./names";
 
-export type WatchedAgent = LabelledAgent & StatusAgent & TitledAgent;
+export type WatchedAgent = LabelledAgent & StatusAgent;
 
 /** The maximum page size of the daemon for agent lists. */
 const PAGE_LIMIT = 200;

@@ -1,7 +1,7 @@
 import { ScrollView } from "@getpaseo/plugin/client/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, type LayoutChangeEvent, Pressable, Text, View } from "react-native";
-import { type Section, boardTitle, queuedCount, sections, waitingCount } from "../../shared/board/logic";
+import { type Section, queuedCount, sections, waitingCount } from "../../shared/board/logic";
 import type { Board, Pin } from "../../shared/board/types";
 import { type Shown, hasGhosts, withGhosts } from "./ghosts";
 import { PinCard, type PinEnv } from "./pin-card";
@@ -169,9 +169,6 @@ export function NativeBoard({ board, env: outer, compact }: { board: Board; env:
       <View
         style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 8, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: p.border }}
       >
-        <Text numberOfLines={1} style={{ flexShrink: 1, color: p.text, fontSize: 15, fontWeight: "700" }}>
-          {boardTitle(board)}
-        </Text>
         <Text
           accessibilityLabel={`${waiting} waiting, ${queued} queued. A queued answer goes to the agent when it is idle; until then it can be taken back.`}
           style={{ color: p.muted, fontSize: 13 }}

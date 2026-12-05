@@ -172,7 +172,3 @@ export function short(s: string, n: number): string {
   const one = s.replace(/\s+/g, " ").trim();
   return one.length > n ? one.slice(0, n - 1) + "…" : one;
 }
-
-export function boardTitle(b: { id: string; name?: string }): string {
-  return b.name || b.id;
-}

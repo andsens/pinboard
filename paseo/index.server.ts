@@ -9,7 +9,6 @@ import { BoardList } from "./server/boards";
 import { DEFAULT_PASEO } from "./server/default-paseo";
 import { Delivery, deliverBoard } from "./server/deliver";
 import { LabelMirror, labelArgs } from "./server/labels";
-import { NameMirror } from "./server/names";
 import { findPaseoCli } from "./server/paseo-cli";
 import { stateOf } from "./server/state";
 import { agentTools, rules } from "./server/tools";
@@ -124,11 +123,6 @@ export default function contribute(server: PluginServerContext) {
     log,
   });
 
-  const names = new NameMirror({
-    writeName: async (board, name) => void (await (await store()).setName(board, name)),
-    log,
-  });
-
   let paseoApi: PaseoApi | null = null;
 
   // Answers a failed send could not put back go back to the store they were flushed from, also after a switch.
@@ -155,17 +149,14 @@ export default function contribute(server: PluginServerContext) {
     agentsWatch = watchAgents(paseo, {
       replace: (agents) => {
         mirror.replaceAgents(agents);
-        names.replaceAgents(agents);
         delivery.replaceAgents(agents);
       },
       upsert: (agent) => {
         mirror.upsertAgent(agent);
-        names.upsertAgent(agent);
         delivery.upsertAgent(agent);
       },
       remove: (agentId) => {
         mirror.removeAgent(agentId);
-        names.removeAgent(agentId);
         delivery.removeAgent(agentId);
       },
       error: (error) => {
@@ -184,7 +175,6 @@ export default function contribute(server: PluginServerContext) {
     for (const push of subscribers) push(event);
     if (event.error) return feed.setError(event.error);
     mirror.setBoards(event.boards);
-    names.setBoards(event.boards);
     delivery.setBoards(event.boards);
     feed.setBoards(event.boards);
   };
@@ -263,7 +253,6 @@ export default function contribute(server: PluginServerContext) {
   return async () => {
     stopSettings();
     mirror.stop();
-    names.stop();
     current?.list?.stop();
     current = null;
     pending = null;
