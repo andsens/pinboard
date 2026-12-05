@@ -22,12 +22,15 @@ itself with the board library of `board/`, and gives every agent the pinboard to
 | `client/board-panel.tsx` | The agent panel `board`: the board of that agent, drawn natively |
 | `client/board/` | The native board: regions, pins, drafts and answers, pins that linger after they leave, seen reports, colours |
 | `client/session-pills.ts` | One composer pill per agent that owns a board, following agents and boards |
+| `client/placements.ts` | Where the board opens: beside the chat, as a tab, in the Explorer |
 | `client/pill-icon.tsx` | The pin icon, and the pin icon with the dot for a board with something unseen |
 | `client/settings-screen.tsx` | Settings: state directory, paseo CLI |
 | `client/wait-for-plugin.ts` | Retrying an RPC while the plugin server starts |
 
 Surfaces (`index.client.tsx`): the composer pill "Pinboard" on each agent that owns a board opens the agent panel
-`board`; the Command Center item "Pinboard: this agent's board" does the same. The panel draws the board with React
+`board` in a pane to the right of the chat (`client/placements.ts`); the Command Center item "Pinboard: this agent's
+board" does the same, and two more open it as a tab or in the Explorer. Paseo before 0.19 has no workspace layout,
+and a phone has one pane: there the board opens as a tab. The panel draws the board with React
 Native components, so it works in every Paseo client: desktop, web, iOS and Android, on the daemon host or
 remote. The board comes from the plugin server (`board.watch`), and drafts and answers go back through it to the
 store. Image attachments come through the plugin server too (`pin.attachment`); one that can't be drawn says so. A

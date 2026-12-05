@@ -469,7 +469,7 @@ The plugin in `paseo/`, Paseo 0.18.0 or later; details in [paseo/README.md](../p
   through the paseo CLI since the plugin SDK can't write labels; an empty value means no board. A label set by hand
   is a transfer; labels found at start are not.
 - **Panel**: a composer pill "Pinboard" on every agent that owns a board, with a dot while something is unseen,
-  opens the agent panel `board`: the board drawn with React Native components, in every Paseo client. Board, drafts,
+  opens the agent panel `board` in a pane right of the chat (a tab on Paseo before 0.19): the board drawn with React Native components, in every Paseo client. Board, drafts,
   answers and images go through the plugin server (`board.watch`, `pin.draft`, `pin.answer`, `pin.seen`,
   `pin.attachment`). Links: an agent of this daemon opens, a URL or GitHub commit opens outside, the rest is copied.
 - **Delivery**: `agents.ref(owner).send(text)`, following the agent status of the daemon. After a send the owner

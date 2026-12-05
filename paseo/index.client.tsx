@@ -1,6 +1,7 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { BoardPanel } from "./client/board-panel";
 import { ICON, PinWithDot } from "./client/pill-icon";
+import { type Placement, placeBoard } from "./client/placements";
 import { BoardPills, type PillTarget, followAgents, pillText } from "./client/session-pills";
 import { SettingsScreen } from "./client/settings-screen";
 import { waitForPlugin } from "./client/wait-for-plugin";
@@ -10,18 +11,31 @@ const pillLook = (target: PillTarget) => ({ ...pillText(target), icon: target.un
 
 export default function contribute(client: PluginClientContext) {
   client.addSettingsScreen({ id: "pinboard", title: "Pinboard", icon: ICON, Component: SettingsScreen });
-  client.addAgentPanel({ id: BOARD_PANEL, title: "Pinboard", icon: ICON, Component: BoardPanel });
-  client.addCommandCenterItem({
-    id: "open-board",
-    title: "Pinboard: this agent's board",
-    icon: ICON,
-    keywords: ["pinboard", "pins", "answers"],
-    context: "agent",
-    onSelect: ({ openPanel }) => openPanel(BOARD_PANEL),
-  });
+  client.addAgentPanel({ id: BOARD_PANEL, title: "Pinboard", icon: ICON, locations: ["workspace", "explorer"], Component: BoardPanel });
+  // Hosts before 0.19 have no workspace layout: there the board opens as a tab.
+  const arranges = typeof client.workspaceLayout === "function";
+  const place = (workspaceId: string, agentId: string, where: Placement) =>
+    arranges
+      ? placeBoard(client.workspaceLayout(workspaceId), agentId, where)
+      : client.openPanel(BOARD_PANEL, { workspaceId, agentId });
+  const commands: { where: Placement; title: string }[] = [
+    { where: "beside", title: "Pinboard: this agent's board" },
+    { where: "tab", title: "Pinboard: board as a tab" },
+    { where: "explorer", title: "Pinboard: board in the Explorer" },
+  ];
+  for (const { where, title } of commands.filter(({ where }) => arranges || where === "beside")) {
+    client.addCommandCenterItem({
+      id: `open-board-${where}`,
+      title,
+      icon: ICON,
+      keywords: ["pinboard", "pins", "answers"],
+      context: "agent",
+      onSelect: ({ workspace, agent }) => place(workspace.id, agent.id, where),
+    });
+  }
 
   const pills = new BoardPills((target) => {
-    const open = () => client.openPanel(BOARD_PANEL, { workspaceId: target.workspaceId, agentId: target.agentId });
+    const open = () => place(target.workspaceId, target.agentId, "beside");
     const registration = client.addComposerPill({
       id: "pinboard",
       workspaceId: target.workspaceId,
