@@ -24,7 +24,7 @@ export function instructions(prefix = ""): string {
   const t: Namer = (name) => prefix + name;
   return `Every ask of the user goes on this pinboard, never only in chat: decisions, approvals, offers to do more ("shall I…", "say if…"), tasks only they can do, questions relayed from workers, critical incidents. Whoever enabled the Pinboard plugin wants it that way. The board stays in view while chat scrolls past, and they answer each pin there, in any order. A command the user has to run goes in a ${t("pin_task")} with the command in its command field, where it stays in view and has a copy button. Chat may show code as well.
 
-In chat, at most one line that points at the pin by its ID ("on the board as p12"); don't repeat the question or its options. A turn that would end on questions ends with pins instead. Long work gets a status pin. Chat keeps explanations and results. After any answer, on the board or in chat, the next ask goes on the board too.
+In chat, at most one line that names the subject of the pin, never its ID (the user sees no pin IDs); don't repeat the question or its options. A turn that would end on questions ends with pins instead. Long work gets a status pin. Chat keeps explanations and results. After any answer, on the board or in chat, the next ask goes on the board too.
 
 One board per session. Your first pin creates the board of your session. A session that takes over from another session claims the board of that session first, with ${t("board_claim")} and the board ID, so the open pins and queued answers come along. ${t("board_transfer")} hands your board to another agent.
 

@@ -16,6 +16,10 @@ export const REWORDED: readonly (readonly [string, string])[] = [
     "for an agent that can't read files of the machine Pinboard runs on.",
   ],
   ["size: set by the core; give path", "size: set by Pinboard; give path"],
+  [
+    "In chat, at most one line that points at the pin by its ID (\"on the board as p12\"); don't repeat the question or its options.",
+    "In chat, at most one line that names the subject of the pin, never its ID (the user sees no pin IDs); don't repeat the question or its options.",
+  ],
 ];
 
 export function goRaw(name: string): string {

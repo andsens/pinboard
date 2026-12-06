@@ -19,10 +19,9 @@ import { open } from "./helpers";
 const chars = (s: string): number => Array.from(s).length;
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// Agents point at a pin by its ID, and the host shows the board.
 test("TestInstructionsNameNoAddress", () => {
   for (const gone of ["http://", "?board=", "pin_html", "browser"]) expect(instructions()).not.toContain(gone);
-  for (const want of ["by its ID", "Links and attachments point at your output, artifacts and files"]) {
+  for (const want of ["never its ID", "Links and attachments point at your output, artifacts and files"]) {
     expect(instructions()).toContain(want);
   }
 });

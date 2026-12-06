@@ -354,8 +354,8 @@ The instructions cover:
 - What the board is: the place for what needs the user, in view while other output scrolls past. Whoever enabled the
   plugin wants asks there, so the instructions state it as a rule: every ask of the user (decisions, approvals, tasks
   only they can do, relayed worker questions, critical incidents) goes on the board, never only in chat. In chat at
-  most a one-line pointer to the pin by its ID ("on the board as p12"), without the question or its options; the host
-  shows the board, so there is no board link. A turn that would end on questions ends with pins. Long work gets a
+  most a one-line pointer to the pin by its subject, without the question or its options, and never a pin ID, which
+  the user doesn't see; the host shows the board, so there is no board link. A turn that would end on questions ends with pins. Long work gets a
   status pin. Chat keeps explanations and results.
 - One board per session; a session taking over from another claims the board of that session first (`board_claim`).
 - Keep the board clean: retract what went stale or got answered some other way, overwrite a status pin instead of
