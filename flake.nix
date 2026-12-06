@@ -24,6 +24,7 @@
               fileset = lib.fileset.unions [
                 ./paseo/paseo-plugin.json
                 ./paseo/OVERVIEW.md
+                ./paseo/assets
                 ./paseo/index.client.tsx
                 ./paseo/index.server.ts
                 ./paseo/client

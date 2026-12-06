@@ -1,7 +1,12 @@
 {
   "id": "pinboard",
   "name": "Pinboard",
-  "media": [],
+  "description": "A board beside the chat where agents pin what needs you, and where you answer in any order.",
+  "icon": "assets/icon.png",
+  "media": [
+    "https://raw.githubusercontent.com/andsens/pinboard/stable/docs/images/paseo-dark.png",
+    "https://raw.githubusercontent.com/andsens/pinboard/stable/docs/images/paseo-light.png"
+  ],
   "requirements": {
     "paseo": ">=0.18.0"
   }
