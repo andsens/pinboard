@@ -50,7 +50,6 @@ export interface PinEnv {
   board: string;
   actions: BoardActions;
   /** Reports a key in a field to the board as an interaction. */
-  touch(): void;
   openLink(link: Link): void;
   openAgent?: (agentId: string) => void;
 }
@@ -145,7 +144,6 @@ function Field({
   const [height, setHeight] = useState(0);
   const line = BASE * 1.4;
   const onKeyPress = (e: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
-    env.touch();
     // On a phone there is no Shift, so Enter is a new line and the icons send.
     if (!env.web) return;
     const ev = e.nativeEvent as TextInputKeyPressEventData & { shiftKey?: boolean; isComposing?: boolean };
@@ -164,10 +162,7 @@ function Field({
       maxLength={cap}
       editable={!readOnly}
       multiline
-      onChangeText={(text) => {
-        env.touch();
-        onChange(text);
-      }}
+      onChangeText={onChange}
       onKeyPress={onKeyPress}
       onContentSizeChange={(e) => setHeight(e.nativeEvent.contentSize.height)}
       style={{

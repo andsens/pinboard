@@ -8,8 +8,6 @@ import { PinCard, type PinEnv } from "./pin-card";
 import { SEEN_DELAY_MS, inFront, inView, win } from "./seen";
 import { toReport } from "./drafts";
 
-export const TAKEN_LINGER_MS = 2000;
-
 const EMPTY: Record<Section, Shown[]> = { important: [], main: [], status: [] };
 
 function Region({
@@ -102,14 +100,13 @@ function Region({
   );
 }
 
-export function NativeBoard({ board, env: outer, compact }: { board: Board; env: Omit<PinEnv, "touch">; compact: boolean }) {
-  const { p } = outer;
+export function NativeBoard({ board, env, compact }: { board: Board; env: PinEnv; compact: boolean }) {
+  const { p } = env;
   const [criticalOpen, setCriticalOpen] = useState(true);
 
   const shown = useRef<Record<Section, Shown[]>>(EMPTY);
   const [dropTick, setDropTick] = useState(0);
   const dropped = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const regions = useMemo(() => {
     const drop = dropTick !== dropped.current;
     dropped.current = dropTick;
@@ -123,29 +120,24 @@ export function NativeBoard({ board, env: outer, compact }: { board: Board; env:
     return next;
   }, [board, dropTick]);
   const ghosts = hasGhosts(regions.important) || hasGhosts(regions.main) || hasGhosts(regions.status);
-  const arm = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      setDropTick((t) => t + 1);
-    }, TAKEN_LINGER_MS);
-  };
   const ghostsRef = useRef(ghosts);
   ghostsRef.current = ghosts;
-  const bump = () => {
-    if (ghostsRef.current) arm();
+  // Pins that left keep their place while the user may be reading: they go when the user moves the board or leaves it.
+  const drop = () => {
+    if (ghostsRef.current) setDropTick((t) => t + 1);
   };
-  const env: PinEnv = { ...outer, touch: bump };
-  // Outside a web page React Native reports only the keys of a text field, which the fields pass on through `touch`.
-  const keys: object = outer.web ? { onKeyDownCapture: bump } : {};
-  // Only a pin leaving starts the count: a redraw from an agent update is no interaction.
-  const before = useRef(0);
-  const count = regions.important.length + regions.main.length + regions.status.length - board.pins.length;
   useEffect(() => {
-    if (count > before.current) arm();
-    before.current = count;
-  }, [count]);
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+    if (ghosts && !inFront(AppState.currentState)) drop();
+  }, [ghosts]);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", drop);
+    win.addEventListener?.("blur", drop);
+    return () => {
+      sub.remove();
+      win.removeEventListener?.("blur", drop);
+    };
+  }, []);
+  const leave: object = env.web ? { onMouseLeave: drop } : {};
 
   const waiting = waitingCount(board);
   const queued = queuedCount(board);
@@ -157,14 +149,7 @@ export function NativeBoard({ board, env: outer, compact }: { board: Board; env:
   return (
     <View
       style={{ flex: 1, backgroundColor: p.bg, paddingHorizontal: pad }}
-      onStartShouldSetResponderCapture={() => {
-        bump();
-        return false;
-      }}
-      onPointerMove={bump}
-      onFocus={bump}
-      onBlur={bump}
-      {...keys}
+      {...leave}
     >
       <View
         style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 8, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: p.border }}
@@ -188,7 +173,7 @@ export function NativeBoard({ board, env: outer, compact }: { board: Board; env:
           >
             <Text style={{ color: p.critical, fontSize: 12, fontWeight: "600" }}>{`${criticalOpen ? "▾" : "▸"} Critical · ${critical.filter((s) => !s.ghost).length}`}</Text>
           </Pressable>
-          {criticalOpen ? <Region list={critical} env={env} onScroll={bump} style={{ flexShrink: 1 }} /> : null}
+          {criticalOpen ? <Region list={critical} env={env} onScroll={drop} style={{ flexShrink: 1 }} /> : null}
         </View>
       ) : null}
 
@@ -196,7 +181,7 @@ export function NativeBoard({ board, env: outer, compact }: { board: Board; env:
         {nothing && !regions.main.length ? (
           <Text style={{ color: p.muted, textAlign: "center", paddingVertical: 20 }}>Nothing waiting on you.</Text>
         ) : (
-          <Region list={regions.main} env={env} onScroll={bump} style={{ flex: 1 }} />
+          <Region list={regions.main} env={env} onScroll={drop} style={{ flex: 1 }} />
         )}
       </View>
 
@@ -211,7 +196,7 @@ export function NativeBoard({ board, env: outer, compact }: { board: Board; env:
             <Text style={{ color: p.muted, fontSize: 11 }}>Clear all</Text>
           </Pressable>
         ) : null}
-        <Region list={regions.status} env={env} onScroll={bump} style={{ flexShrink: 1 }} empty="No status yet." />
+        <Region list={regions.status} env={env} onScroll={drop} style={{ flexShrink: 1 }} empty="No status yet." />
       </View>
     </View>
   );

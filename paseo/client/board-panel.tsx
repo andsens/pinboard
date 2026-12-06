@@ -103,7 +103,7 @@ function LoadedBoard({ theme, layout, navigation, agentId }: BoardProps) {
       />
     );
   }
-  const env: Omit<PinEnv, "touch"> = {
+  const env: PinEnv = {
     p,
     web: layout.platform === "web",
     board: feed.board.id,

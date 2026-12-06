@@ -438,8 +438,9 @@ read-only with what was sent, and in place of the action icons the action when i
 Approved, Done…) and a take-back icon. A queued pin keeps its height, so nothing below it moves.
 
 A queued pin stays until it is delivered or the agent takes it. A pin that leaves the board (delivered, taken or
-removed) stays where it was, faded and inert, until the board has had no pointer movement, click, key, scroll or
-focus change for 2 seconds; then every pin waiting to go goes at once. Pins below never move under the pointer, so a
+removed) stays where it was, faded and inert, for as long as the user may be reading: nothing moves while the user is
+still. Every pin waiting to go goes at once when the user scrolls the board, when the pointer leaves the board, or
+when the window is not in front (at once, when it already isn't). Pins below never move under a resting pointer, so a
 click meant for one pin can't land on the next.
 
 Editing a draft makes it current: the board saves it with the revision of the pin as shown, so the mark "written
