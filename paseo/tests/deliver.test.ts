@@ -183,6 +183,19 @@ describe("Delivery", () => {
     vi.useRealTimers();
   });
 
+  it("wakes a closed owner, and leaves an archived one alone", async () => {
+    const { delivery, sends } = setup();
+    delivery.replaceAgents([{ id: "a1", status: "closed", archivedAt: "2026-01-01T00:00:00Z" }]);
+    delivery.setBoards([b(1, -5_000)]);
+    await settle(10_000);
+    expect(sends).toEqual([]);
+    delivery.upsertAgent({ id: "a1", status: "closed", archivedAt: null });
+    await settle();
+    expect(sends).toEqual(["b-1"]);
+    delivery.stop();
+    vi.useRealTimers();
+  });
+
   it("sends once, then waits for the owner to leave idle before the next send", async () => {
     const { delivery, sends } = setup();
     delivery.replaceAgents([{ id: "a1", status: "idle" }]);
@@ -231,8 +244,8 @@ describe("Delivery", () => {
     delivery.replaceAgents([{ id: "a1", status: "idle" }]);
     delivery.setBoards([b(1, -5_000)]);
     await settle();
-    // the flush emptied the queue, and the owner closed
-    delivery.upsertAgent({ id: "a1", status: "closed" });
+    // the flush emptied the queue, and the owner failed
+    delivery.upsertAgent({ id: "a1", status: "error" });
     delivery.setBoards([b(0)]);
     await settle(29_000);
     expect(calls).toEqual([undefined]);

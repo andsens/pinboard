@@ -473,8 +473,9 @@ The plugin in `paseo/`, Paseo 0.18.0 or later; details in [paseo/README.md](../p
   opens a board panel in a pane right of the chat that follows the chat in focus (on Paseo before 0.19 the agent panel `board`, as a tab): the board drawn with React Native components, in every Paseo client. Board, drafts,
   answers and images go through the plugin server (`board.watch`, `pin.draft`, `pin.answer`, `pin.seen`,
   `pin.attachment`). Links: an agent of this daemon opens, a URL or GitHub commit opens outside, the rest is copied.
-- **Delivery**: `agents.ref(owner).send(text)`, following the agent status of the daemon. After a send the owner
-  counts as busy until its status leaves `idle`, or 10 seconds passed.
+- **Delivery**: `agents.ref(owner).send(text)`, following the agent status of the daemon. `closed` counts as idle (a
+  send resumes the agent), unless the agent is archived. After a send the owner counts as busy until its status
+  leaves `idle` and `closed`, or 10 seconds passed.
 
 ### Claude Code
 

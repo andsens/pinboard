@@ -87,7 +87,12 @@ export async function deliverBoard(
 export interface StatusAgent {
   readonly id: string;
   readonly status?: string;
+  readonly archivedAt?: string | null;
 }
+
+/** A send resumes a closed agent, as a message typed in its chat does. An archived one is left alone. */
+const CAN_TAKE = new Set(["idle", "closed"]);
+const state = (agent: StatusAgent): string | undefined => (agent.archivedAt ? "archived" : agent.status);
 
 export interface DeliveryOptions {
   deliver(board: string, ready: (agentId: string) => boolean, unflush?: Flushed): Promise<SendResult>;
@@ -107,7 +112,7 @@ export class Delivery {
   private boards: BoardSummary[] = [];
   private readonly status = new Map<string, string>();
   private readonly inFlight = new Set<string>();
-  /** Owners sent to that the agent list hasn't shown leaving idle yet. */
+  /** Owners sent to that the agent list hasn't shown starting to work yet. */
   private readonly sent = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly failed = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly unflush = new Map<string, Flushed>();
@@ -147,16 +152,20 @@ export class Delivery {
   replaceAgents(agents: Iterable<StatusAgent>): void {
     const before = new Map(this.status);
     this.status.clear();
-    for (const agent of agents) if (agent.status) this.status.set(agent.id, agent.status);
+    for (const agent of agents) {
+      const s = state(agent);
+      if (s) this.status.set(agent.id, s);
+    }
     for (const [id, status] of this.status) if (before.get(id) !== status) this.statusChanged(id, status);
     this.check();
   }
 
   upsertAgent(agent: StatusAgent): void {
-    if (!agent.status) return;
+    const s = state(agent);
+    if (!s) return;
     const before = this.status.get(agent.id);
-    this.status.set(agent.id, agent.status);
-    if (before !== agent.status) this.statusChanged(agent.id, agent.status);
+    this.status.set(agent.id, s);
+    if (before !== s) this.statusChanged(agent.id, s);
     this.check();
   }
 
@@ -173,10 +182,10 @@ export class Delivery {
     this.quiet.clear();
   }
 
-  ready = (agentId: string): boolean => this.status.get(agentId) === "idle" && !this.sent.has(agentId);
+  ready = (agentId: string): boolean => CAN_TAKE.has(this.status.get(agentId) ?? "") && !this.sent.has(agentId);
 
   private statusChanged(agentId: string, status: string): void {
-    if (status !== "idle") this.clearSent(agentId);
+    if (!CAN_TAKE.has(status)) this.clearSent(agentId);
     // a new status is worth another try for a board whose send failed
     for (const b of this.boards) {
       if (b.owner !== agentId || this.unflush.has(b.id)) continue;

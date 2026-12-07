@@ -94,7 +94,8 @@ The CLI is the setting Paseo CLI, else the one of the Paseo app the daemon runs 
 minutes, with one log line per step. A label set by hand hands the board to that agent.
 
 Queued answers go to the owner of the board without a Go button: when the owner is idle and the board has had no
-answer change for 3 seconds, the plugin flushes the queue and sends it as one message. While the owner runs, the
+answer change for 3 seconds, the plugin flushes the queue and sends it as one message. An owner Paseo has closed
+counts as idle, since a send resumes it; an archived owner gets nothing. While the owner runs, the
 answers wait on the board and can be taken back. A send that went through is confirmed to the store, which until then
 keeps the board of an owner that claims another one. When the send fails, the answers go back in the queue, and the plugin
 tries again after 30 seconds or when the status of the owner changes. When answers stay queued all the same, type
