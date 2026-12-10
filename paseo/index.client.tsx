@@ -4,6 +4,7 @@ import { ICON, PinWithDot } from "./client/pill-icon";
 import { type Placement, placeBoard } from "./client/placements";
 import { BoardPills, type PillTarget, followAgents, pillText } from "./client/session-pills";
 import { SettingsScreen } from "./client/settings-screen";
+import { SplitSideMirror, splitSide } from "./client/split-side";
 import { waitForPlugin } from "./client/wait-for-plugin";
 import { BOARD_PANEL, FOLLOWING_PANEL, boardsSubscription, storeRpc } from "./shared/contracts";
 
@@ -22,10 +23,12 @@ export default function contribute(client: PluginClientContext) {
       locations: ["workspace", "explorer"],
       Component: FollowingBoardPanel,
     });
+    // Device settings can only be read through a hook: a composer item reads the split side for the handlers below.
+    client.addComposerItem({ id: "split-side", Component: SplitSideMirror });
   }
   const place = (workspaceId: string, agentId: string, where: Placement) =>
     arranges
-      ? placeBoard(client.workspaceLayout(workspaceId), agentId, where)
+      ? placeBoard(client.workspaceLayout(workspaceId), agentId, where, where === "beside" ? splitSide() : undefined)
       : client.openPanel(BOARD_PANEL, { workspaceId, agentId });
   const commands: { where: Placement; title: string }[] = [
     { where: "beside", title: "Pinboard: this agent's board" },

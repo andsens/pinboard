@@ -96,3 +96,13 @@ export const pinboardSettings = defineSettings({
   }),
 });
 export type PinboardSettings = z.infer<typeof pinboardSettings.schema>;
+
+export const layoutSettings = defineSettings({
+  id: "layout",
+  scope: "device",
+  version: 1,
+  schema: z.object({
+    split: z.enum(["right", "left", "top", "bottom"]).default("right"),
+  }),
+});
+export type SplitSide = z.infer<typeof layoutSettings.schema>["split"];

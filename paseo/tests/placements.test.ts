@@ -28,6 +28,12 @@ describe("placeBoard", () => {
     expect(log).toEqual(["open paseo/agent", "open following-board split right of p1", "focus chat"]);
   });
 
+  it("splits the following board off on the side the settings name", () => {
+    const { log, layout: l } = layout("p1");
+    placeBoard(l, "a1", "beside", "bottom");
+    expect(log).toEqual(["open paseo/agent", "open following-board split bottom of p1", "focus chat"]);
+  });
+
   it("moves a following board that is a tab of the chat's pane", () => {
     const { log, layout: l } = layout("p1", "p1");
     placeBoard(l, "a1", "beside");

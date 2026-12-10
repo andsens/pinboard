@@ -1,11 +1,16 @@
 import type { PluginWorkspaceLayout } from "@getpaseo/plugin/client";
-import { BOARD_PANEL, FOLLOWING_PANEL } from "../shared/contracts";
+import { BOARD_PANEL, FOLLOWING_PANEL, type SplitSide } from "../shared/contracts";
 
 export type Placement = "beside" | "explorer" | "tab";
 
 const SIDEBAR_SHARE = 0.35;
 
-export function placeBoard(layout: PluginWorkspaceLayout, agentId: string, where: Placement) {
+export function placeBoard(
+  layout: PluginWorkspaceLayout,
+  agentId: string,
+  where: Placement,
+  side: SplitSide = "right",
+) {
   const ofAgent = { panelId: BOARD_PANEL, params: { agentId } };
   const following = { panelId: FOLLOWING_PANEL };
   if (where === "tab") return void layout.open(ofAgent);
@@ -17,7 +22,7 @@ export function placeBoard(layout: PluginWorkspaceLayout, agentId: string, where
   }
   const chat = layout.open({ panelId: "paseo/agent", params: { agentId } });
   if (!chat.paneId) return void layout.open(ofAgent);
-  const split = { type: "split", paneId: chat.paneId, side: "right", size: SIDEBAR_SHARE } as const;
+  const split = { type: "split", paneId: chat.paneId, side, size: SIDEBAR_SHARE } as const;
   const tab = layout.open(following, { placement: split });
   if (tab.paneId === chat.paneId) layout.move(tab.tabId, split);
   // The board follows the chat in focus.

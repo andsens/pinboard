@@ -24,7 +24,8 @@ itself with the board library of `board/`, and gives every agent the pinboard to
 | `client/placements.ts` | Where the board opens: beside the chat, as a tab, in the Explorer |
 | `client/follow.ts` | Which agent chat the following board goes by |
 | `client/pill-icon.tsx` | The pin icon, and the pin icon with the dot for a board with something unseen |
-| `client/settings-screen.tsx` | Settings: state directory, paseo CLI |
+| `client/settings-screen.tsx` | Settings: state directory, paseo CLI, and per device the side the board splits off to |
+| `client/split-side.ts` | The composer item that reads the split side for the handlers that open the board, and its fallback |
 | `client/wait-for-plugin.ts` | Retrying an RPC while the plugin server starts |
 
 Surfaces (`index.client.tsx`): the composer pill "Pinboard" on each agent that owns a board opens the workspace panel

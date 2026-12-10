@@ -1,11 +1,19 @@
 import { type PluginSurfaceProps, useSettings } from "@getpaseo/plugin/client";
-import { SettingsAction, SettingsCard, SettingsInput, SettingsSection } from "@getpaseo/plugin/client/ui";
+import { SettingsAction, SettingsCard, SettingsInput, SettingsSection, SettingsSelect } from "@getpaseo/plugin/client/ui";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
-import { type PinboardSettings, pinboardSettings } from "../shared/contracts";
+import { type PinboardSettings, type SplitSide, layoutSettings, pinboardSettings } from "../shared/contracts";
+
+const SIDES = [
+  { label: "Right", value: "right" },
+  { label: "Left", value: "left" },
+  { label: "Above", value: "top" },
+  { label: "Below", value: "bottom" },
+] as const satisfies readonly { label: string; value: SplitSide }[];
 
 export function SettingsScreen({ theme }: PluginSurfaceProps) {
   const settings = useSettings(pinboardSettings);
+  const layout = useSettings(layoutSettings);
   const [draft, setDraft] = useState<Partial<PinboardSettings>>({});
 
   const values = settings.status === "ready" ? settings.values : null;
@@ -59,6 +67,25 @@ export function SettingsScreen({ theme }: PluginSurfaceProps) {
           onPress={() => void save()}
         />
       </SettingsCard>
+      <SettingsSection title="Layout on this device">
+        <SettingsCard>
+          {layout.status === "ready" ? (
+            <SettingsSelect
+              label="Split side"
+              hint="Where the board opens beside the chat of an agent. Saved at once."
+              error={layout.saveError}
+              value={layout.values.split}
+              options={SIDES}
+              disabled={layout.saving}
+              onValueChange={(split) => void layout.save({ ...layout.values, split }, layout.revision)}
+            />
+          ) : (
+            <Text style={{ color: theme.colors.foregroundMuted }}>
+              {layout.status === "loading" ? "Loading…" : layout.error}
+            </Text>
+          )}
+        </SettingsCard>
+      </SettingsSection>
     </View>
   );
 }
