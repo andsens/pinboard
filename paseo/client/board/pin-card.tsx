@@ -1,7 +1,7 @@
 import { useRpc } from "@getpaseo/plugin/client";
 import { Icon, Markdown, TextInput, copyText } from "@getpaseo/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import {
   Image,
   type LayoutChangeEvent,
@@ -135,7 +135,7 @@ function Field({
   readOnly: boolean;
   mono?: boolean;
   env: PinEnv;
-  inputRef?: React.Ref<NativeTextInput>;
+  inputRef?: React.RefObject<NativeTextInput | null>;
   onChange(text: string): void;
   onEnter?: () => void;
   onEscape?: () => void;
@@ -143,6 +143,19 @@ function Field({
   const { p } = env;
   const [height, setHeight] = useState(0);
   const line = BASE * 1.4;
+  const own = useRef<NativeTextInput>(null);
+  const ref = inputRef ?? own;
+  const border = mono ? 2 : 1;
+  // scrollHeight never drops below the height of the box, so it is read with
+  // the box collapsed.
+  useLayoutEffect(() => {
+    const node = ref.current as unknown as { style: { height: string }; scrollHeight: number } | null;
+    if (!env.web || !node) return;
+    const was = node.style.height;
+    node.style.height = "0px";
+    setHeight(node.scrollHeight + border);
+    node.style.height = was;
+  });
   const onKeyPress = (e: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
     // On a phone there is no Shift, so Enter is a new line and the icons send.
     if (!env.web) return;
@@ -154,7 +167,7 @@ function Field({
   };
   return (
     <TextInput
-      ref={inputRef}
+      ref={ref}
       value={value}
       placeholder={placeholder}
       placeholderTextColor={p.muted}
@@ -164,7 +177,7 @@ function Field({
       multiline
       onChangeText={onChange}
       onKeyPress={onKeyPress}
-      onContentSizeChange={(e) => setHeight(e.nativeEvent.contentSize.height)}
+      onContentSizeChange={env.web ? undefined : (e) => setHeight(e.nativeEvent.contentSize.height)}
       style={{
         marginTop: 4,
         paddingVertical: 3,
