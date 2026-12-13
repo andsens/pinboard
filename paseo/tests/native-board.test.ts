@@ -93,6 +93,15 @@ describe("ghosts", () => {
     expect(withGhosts(after, [a, c], true).map((s) => s.pin.id)).toEqual(["p1", "p3"]);
     expect(withGhosts(after, [a, b, c], false).every((s) => !s.ghost)).toBe(true);
   });
+
+  it("drops a pin at once that left with its answer queued", () => {
+    const [a, b, c] = [pin("p1"), { ...pin("p2"), answer: { revision: 1, action: "answer" as const, at: "2026-01-01T00:00:00Z" } }, pin("p3")];
+    const after = withGhosts(withGhosts([], [a, b, c], false), [a], false);
+    expect(after.map((s) => [s.pin.id, s.ghost])).toEqual([
+      ["p1", false],
+      ["p3", true],
+    ]);
+  });
 });
 
 describe("seen", () => {

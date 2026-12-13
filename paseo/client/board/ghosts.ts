@@ -5,6 +5,7 @@ export interface Shown {
   ghost: boolean;
 }
 
+/** A pin that left with its answer queued was sent to the agent, and shows in the chat: it goes at once. */
 export function withGhosts(before: readonly Shown[], pins: readonly Pin[], drop: boolean): Shown[] {
   const now = new Set(pins.map((p) => p.id));
   const after = new Map<string | null, Shown[]>();
@@ -12,6 +13,7 @@ export function withGhosts(before: readonly Shown[], pins: readonly Pin[], drop:
     let anchor: string | null = null;
     for (const s of before) {
       if (now.has(s.pin.id)) anchor = s.pin.id;
+      else if (!s.ghost && s.pin.answer) continue;
       else after.set(anchor, [...(after.get(anchor) ?? []), { pin: s.pin, ghost: true }]);
     }
   }

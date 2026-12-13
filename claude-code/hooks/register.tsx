@@ -584,7 +584,8 @@ async function show($: EngineInterface, data: Board) {
   const shown = await read($, boardData)
   if (shown !== null && sameButDrafts(shown, data)) return
   const here = new Set(data.pins.map(p => p.id))
-  const left = shown?.id === data.id ? shown.pins.filter(p => !here.has(p.id)) : []
+  // A pin that left with its answer queued was sent to the agent, and shows in the chat: it goes at once.
+  const left = shown?.id === data.id ? shown.pins.filter(p => !here.has(p.id) && !p.answer) : []
   live.gone = [...live.gone, ...left].filter(p => !here.has(p.id))
   if (left.length) {
     live.touchedAt = await $.clock.now()
