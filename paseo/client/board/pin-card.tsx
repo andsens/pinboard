@@ -627,7 +627,7 @@ export function PinCard({
         ) : null}
         {pin.kind === "task" && pin.command ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 }}>
-            <Text selectable style={[MONO, { flex: 1, color: p.text, fontSize: BASE - 1, backgroundColor: p.code, borderRadius: 5, paddingVertical: 3, paddingHorizontal: 8 }]}>
+            <Text selectable style={[MONO, { flex: 1, minWidth: 0, color: p.text, fontSize: BASE - 1, backgroundColor: p.code, borderRadius: 5, paddingVertical: 3, paddingHorizontal: 8 }]}>
               {pin.command}
             </Text>
             <IconButton
