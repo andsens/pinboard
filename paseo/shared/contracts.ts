@@ -4,6 +4,7 @@ import type { Board } from "./board/types";
 
 /** An empty value means no board: the paseo CLI can't remove a label. */
 export const BOARD_LABEL = "pinboard.board";
+export const ENABLED_LABEL = "pinboard.enabled";
 
 export const BOARD_PANEL = "board";
 export const FOLLOWING_PANEL = "following-board";

@@ -8,7 +8,15 @@ import { boardSubscription, boardsSubscription, pinAnswerRpc, storeRpc } from ".
 import { tempDir } from "./store-helpers";
 
 type Handler = (input: unknown, context: unknown) => unknown;
-type Request = { agentId: string; purpose: string; tools: AgentToolDefinition[]; appendSystemPrompt?: string[]; mcpServers: object; env: object };
+type Request = {
+  agentId: string;
+  purpose: string;
+  labels: Record<string, string>;
+  tools: AgentToolDefinition[];
+  appendSystemPrompt?: string[];
+  mcpServers: object;
+  env: object;
+};
 
 const cleanups: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
@@ -51,9 +59,9 @@ function plugin(state: string, agents = ["a1", "a2", "a3"]) {
   cleanups.push(stop);
   const context = { paseo };
 
-  const open = async (agentId: string, purpose = "interactive", mcpServers: object = {}) =>
+  const open = async (agentId: string, purpose = "interactive", mcpServers: object = {}, labels: Record<string, string> = {}) =>
     (await hooks.get("agent.open.before")!(
-      { request: { agentId, purpose, tools: [], mcpServers, env: {} } satisfies Request },
+      { request: { agentId, purpose, labels, tools: [], mcpServers, env: {} } satisfies Request },
       context,
     )) as Request | undefined;
   /** Calls a tool as Paseo does: the input checked against the schema, then the tool with the calling agent. */
@@ -108,6 +116,16 @@ describe("agent.open.before", () => {
   it("leaves an agent alone that has a pinboard MCP server of its own", async () => {
     const p = plugin(tempDir());
     expect(await p.open("a1", "interactive", { pinboard: { type: "http", url: "http://127.0.0.1:1/mcp" } })).toBeUndefined();
+  });
+
+  it("leaves an agent alone that another agent started, unless its creator set the label", async () => {
+    const p = plugin(tempDir());
+    const child = { "paseo.parent-agent-id": "a1" };
+    expect(await p.open("a2", "interactive", {}, child)).toBeUndefined();
+    expect(await p.open("a2", "interactive", {}, { ...child, "pinboard.enabled": "false" })).toBeUndefined();
+    expect((await p.open("a2", "interactive", {}, { ...child, "pinboard.enabled": "true" }))!.tools).toHaveLength(TOOL_NAMES.length);
+    expect((await p.open("a2", "interactive", {}, { "pinboard.enabled": "false" }))!.tools).toHaveLength(TOOL_NAMES.length);
+    expect((await p.open("a1"))!.appendSystemPrompt![0]).toContain("Start one with the label pinboard.enabled=true");
   });
 });
 

@@ -1,4 +1,4 @@
-import { BOARD_LABEL, type BoardSummary } from "../shared/contracts";
+import { BOARD_LABEL, ENABLED_LABEL, type BoardSummary } from "../shared/contracts";
 import { Backoff } from "./paseo-cli";
 
 export interface LabelledAgent {
@@ -9,6 +9,12 @@ export interface LabelledAgent {
 
 export function boardOfLabels(labels: Readonly<Record<string, string>> | null | undefined): string {
   return labels?.[BOARD_LABEL]?.trim() ?? "";
+}
+
+const PARENT_LABEL = "paseo.parent-agent-id";
+
+export function hasPinboard(labels: Readonly<Record<string, string>> | null | undefined): boolean {
+  return !labels?.[PARENT_LABEL]?.trim() || labels[ENABLED_LABEL] === "true";
 }
 
 export interface LabelMirrorOptions {

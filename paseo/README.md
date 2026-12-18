@@ -1,18 +1,18 @@
 # Paseo bridge
 
 The Paseo side of Pinboard (`docs/contracts.md`, section 7), as a Paseo plugin. The plugin server keeps the boards
-itself with the board library of `board/`, and gives every agent the pinboard tools. It starts no other process.
+itself with the board library of `board/`, and gives the agents the pinboard tools, except those another agent started. It starts no other process.
 
 | Path | What |
 |---|---|
-| `shared/contracts.ts` | The board label, the RPCs `store.state`, `pin.draft`, `pin.answer`, `pin.seen` and `pin.attachment`, the subscriptions `boards.watch` and `board.watch`, the settings |
+| `shared/contracts.ts` | The board label, the label that gives a subagent a pinboard, the RPCs `store.state`, `pin.draft`, `pin.answer`, `pin.seen` and `pin.attachment`, the subscriptions `boards.watch` and `board.watch`, the settings |
 | `shared/board/` | The board rules for the client: a copy of `types.ts`, `logic.ts` and `pin-ui.ts` from `shared/board/` of the repo root, made by `npm run sync` |
 | `server/board/` | The board library: a copy of `board/src` and `board/node/storage.ts`, made by `scripts/sync-board.mjs` at the repo root. Generated; edit `board/` |
 | `server/state.ts` | The state directory of the boards |
 | `server/tools.ts` | The twelve tools as agent tools named `pinboard_<name>`, and the instructions for agents |
 | `server/boards.ts` | The board list, read again after each change of the store |
 | `server/board-feed.ts` | The board of each agent with an open board panel, read when it changes (`board.watch`) |
-| `server/labels.ts` | Mirroring board owners onto the label `pinboard.board`; a label set by hand is a transfer |
+| `server/labels.ts` | Mirroring board owners onto the label `pinboard.board`; a label set by hand is a transfer. Which agents get a pinboard, by their labels |
 | `server/agents.ts` | Watching the agents of the daemon and their status, for the label mirror and delivery |
 | `server/deliver.ts` | Implicit Go: the queue of a board to its owner once the owner is idle and the board quiet for 3 seconds; flush, send, unflush on a failed send |
 | `server/paseo-cli.ts`, `server/default-paseo.ts` | Finding the paseo CLI of the Paseo app the daemon runs from, else `paseo` on the PATH; the backoff of failed label writes |
@@ -45,9 +45,14 @@ hasn't seen. The settings screen sits under Settings > Plugins.
 
 ## Tools and instructions
 
-Every interactive agent gets the twelve tools in `agent.open.before`, except one whose launch already has an MCP
-server named `pinboard`, the server of the core of earlier versions, which would give it a second set of tools and a
-second board. They are attached with `defineAgentTool` and named
+An interactive agent gets the twelve tools in `agent.open.before`, with two exceptions. One whose launch already has
+an MCP server named `pinboard`, the server of the core of earlier versions, would get a second set of tools and a
+second board. One that another agent started, which Paseo marks with the label `paseo.parent-agent-id`, reports to
+that agent, and nobody watches a board it would own: it gets no tools and no instructions unless the agent that created it set the
+label `pinboard.enabled=true` in `labels` of `create_agent`, as for a hand-off the user goes on to talk to. The
+instructions tell every agent with a pinboard so. The labels are read at each open, so an agent keeps what it had
+until it is opened again; a board such an agent owns from before stays, and an answer given on it is still sent.
+The tools are attached with `defineAgentTool` and named
 `pinboard_<name>` (`pinboard_pin_decision`, `pinboard_board_take`, ...). Providers spell attached tools their own way,
 `mcp__paseo__pinboard_pin_decision` in Claude Code, so the descriptions and the instructions name the tools by the
 `pinboard_` part, which is in all of them. A tool calls the library with the ID of the calling agent, so each pin

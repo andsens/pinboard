@@ -8,7 +8,7 @@ import { BoardFeed } from "./server/board-feed";
 import { BoardList } from "./server/boards";
 import { DEFAULT_PASEO } from "./server/default-paseo";
 import { Delivery, deliverBoard } from "./server/deliver";
-import { LabelMirror, labelArgs } from "./server/labels";
+import { LabelMirror, hasPinboard, labelArgs } from "./server/labels";
 import { findPaseoCli } from "./server/paseo-cli";
 import { stateOf } from "./server/state";
 import { agentTools, rules } from "./server/tools";
@@ -240,7 +240,7 @@ export default function contribute(server: PluginServerContext) {
   const instructions = rules();
   server.addHook("agent.open.before", async ({ request }, context) => {
     watch(context.paseo);
-    if (request.purpose !== "interactive" || MCP_SERVER in request.mcpServers) return;
+    if (request.purpose !== "interactive" || MCP_SERVER in request.mcpServers || !hasPinboard(request.labels)) return;
     return {
       ...request,
       tools: [...request.tools, ...tools],

@@ -462,11 +462,14 @@ The plugin in `paseo/`, Paseo 0.18.0 or later; details in [paseo/README.md](../p
 
 - **Process**: the plugin server opens the store once and keeps it for all agents, the one process on its state
   directory, with the Node storage of the library.
-- **Tools**: attached to every interactive agent in `agent.open.before` with `defineAgentTool`, named
+- **Tools**: attached to an interactive agent in `agent.open.before` with `defineAgentTool`, named
   `pinboard_<name>`; providers add their own prefix (`mcp__paseo__pinboard_pin_task` in Claude Code), so the texts
   name the tools by `pinboard_`. The agent ID is the ID of the Paseo agent. An agent whose launch already has an MCP
-  server `pinboard` gets none, so it doesn't get a second set of tools and a second board.
-- **Rules**: the instructions go in the system prompt (`appendSystemPrompt`) in the same hook.
+  server `pinboard` gets none, so it doesn't get a second set of tools and a second board. An agent that another
+  agent started (the label `paseo.parent-agent-id`) gets no tools and no rules, unless the agent that created it set
+  the label `pinboard.enabled=true`: what it needs from the user goes on the board of the agent that started it.
+- **Rules**: the instructions go in the system prompt (`appendSystemPrompt`) in the same hook, with a line on that
+  label.
 - **Ownership label**: the owner of each board carries the agent label `pinboard.board` with the board ID, written
   through the paseo CLI since the plugin SDK can't write labels; an empty value means no board. A label set by hand
   is a transfer; labels found at start are not.
@@ -490,7 +493,8 @@ The plugin in `claude-code/`, one hooks module, Claude Code 2.1.334 or newer; de
   configuration directory than the one in `config-dir`, does not open the boards and gets no tools.
 - **Tools**: registered at session start with `$.tool.register` as `mcp__pinboard__<name>` and answered at
   `tool.call`, with the session ID, read at every call, as the agent ID. An error result comes back as the denial
-  text. Inside a session that Paseo runs (`PASEO_AGENT_ID` set) the plugin stands down.
+  text. A subagent is not offered the tools (`tool.offer`). Inside a session that Paseo runs (`PASEO_AGENT_ID` set)
+  the plugin stands down.
 - **Rules**: the instructions with the prefix `mcp__pinboard__` go to the model as a note once per session ID
   (`$.session.append`), and are the skill `pinboard:pinboard` as well. Nothing goes in the system prompt: the guard
   plugin `sec-default` passes the prompt hooks of a plugin a person installs by, with a notice to the user each time.

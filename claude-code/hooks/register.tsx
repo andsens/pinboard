@@ -1218,6 +1218,13 @@ export const register: Register = on => {
     // whatever else goes wrong in the hook itself
   }).catch(() => ({ deny: 'Pinboard failed to answer; try again' }))
 
+  // An engine from before tool.offer keeps the rest of the plugin.
+  try {
+    on('tool.offer', ($, e, next) =>
+      e.agentId !== undefined && e.tool.startsWith(PREFIX) && PROPS.has(e.tool.slice(PREFIX.length)) ? { isOffered: false } : next(e),
+    )
+  } catch {}
+
   on('turn.start', ($, e, next) => {
     if (e.agentId === undefined) live.busy = true
     return next(e)

@@ -13,6 +13,18 @@ test('a start registers the twelve tools and opens the boards without a word', a
   expect(w.files.text(`${STATE}/config-dir`)).toBe(CONFIG)
 })
 
+test('the tools are offered to the main loop and kept from a subagent', async ($, on) => {
+  on('tool.offer', () => ({ isOffered: true }))
+  await start($, on, world())
+  const offer = (tool: string, agentId?: string) =>
+    ($ as unknown as { tool: { offer(e: unknown): Promise<{ isOffered: boolean }> } }).tool.offer({ tool, provider: { type: 'plugin', name: 'pinboard' }, agentId })
+  expect((await offer('mcp__pinboard__pin_status')).isOffered).toBe(true)
+  expect((await offer('mcp__pinboard__pin_status', 'agent-1')).isOffered).toBe(false)
+  expect((await offer('mcp__pinboard__board_take', 'agent-1')).isOffered).toBe(false)
+  expect((await offer('Bash', 'agent-1')).isOffered).toBe(true)
+  expect((await offer('mcp__other__pin_status', 'agent-1')).isOffered).toBe(true)
+})
+
 test('the first pin makes the board of the session, in a framed file', async ($, on) => {
   const w = world()
   const clock = await start($, on, w)

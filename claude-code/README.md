@@ -2,7 +2,7 @@
 
 The Claude Code side of Pinboard, as a Claude Code plugin made of one hooks module: the counterpart of the Paseo
 bridge (`docs/contracts.md`, section 7) for sessions in Claude Code, the desktop app's Code tab included. The plugin
-keeps the boards itself with the board library of `board/` and gives every session the pinboard tools. It starts no
+keeps the boards itself with the board library of `board/` and gives every session the pinboard tools, for its main loop. It starts no
 other process and uses no network.
 
 The plugin is Pinboard, `pinboard` as its ID (its tools `mcp__pinboard__…`, its skill `pinboard:pinboard`).
@@ -47,7 +47,9 @@ The plugin is Pinboard, `pinboard` as its ID (its tools `mcp__pinboard__…`, it
   tools, the pane and the delivery follow it. The board of the session before stays with that session ID. A refusal of
   the library comes back as the denial text (JSON with `error`). `tool.call` skips the permission check. A first pin
   or a claim can wait up to about 7 seconds on a busy board (see the library), and a board that stays busy is refused
-  with the words of the library.
+  with the words of the library. A subagent is not offered the tools (`tool.offer`): what it reports goes to the
+  main loop, which pins what needs the user. A fork keeps the tool list of the loop it came from and is refused at
+  the call. The skill is still listed to a subagent, and says it is for a session with the tools.
 - **Rules**: the text `instructions('mcp__pinboard__')` of the library, with the tool names under their prefix, goes
   to the model once per session as a note (`$.session.append`, a `user` row named `pinboard.rules` that the model
   reads before its next request and the person does not see as typed), again after a `/clear`, and not twice after a
@@ -98,7 +100,8 @@ The hooks module runs inside Claude Code, so here is all it does outside its own
 - **Tools it calls itself**: none.
 - **Tools and commands it adds**: the twelve tools `mcp__pinboard__…`, which only change the board of the session,
   and the command `/pinboard-pane`. Its hook on `command.run` answers that command alone, by opening the pane. Its
-  hook on `tool.call` answers calls of its own tools from the board and passes every other call on unchanged.
+  hook on `tool.call` answers calls of its own tools from the board and passes every other call on unchanged. Its
+  hook on `tool.offer` keeps its own tools from subagents and passes every other tool on unchanged.
 - **Timer**: the board library takes the timer of its host by name when the host gives it no sleep function. The
   module gives it one.
 
