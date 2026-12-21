@@ -25,6 +25,8 @@ afterEach(() => vi.unstubAllGlobals());
 test("a board that stays busy refuses with 409 inside three seconds and changes nothing", async () => {
   const { s, st, slept } = await memory();
   const { board, pin } = await s.addPin(me, "decision", decision("Q"));
+  const answered = await s.addPin(me, "decision", decision("A"));
+  await s.putAnswer(board, answered.pin, { action: "answer", choice: "a" });
   const before = st.files.get(`${STATE}/boards/${board}.json`)?.data;
   let events = 0;
   s.onChange = () => events++;
@@ -37,7 +39,7 @@ test("a board that stays busy refuses with 409 inside three seconds and changes 
   expect(slept[slept.length - 1]).toBeGreaterThan(slept[0] as number);
   await refused(s.addPin(me, "status", { summary: "x" }), "is busy", 409);
   await refused(s.addPin("new", "status", { summary: "x" }), "is busy", 409);
-  await refused(s.take(me), "is busy", 409).catch(() => undefined);
+  await refused(s.take(me), "is busy", 409);
   expect(st.files.get(`${STATE}/boards/${board}.json`)?.data).toBe(before);
   expect(events).toBe(0);
   st.lostRaces = 0;
@@ -181,10 +183,9 @@ test("a board ID of any shape or length is no board, before the storage is asked
   }
   const err: unknown = await s.get(long).catch((e: unknown) => e);
   expect((err as Error).message.length).toBeLessThan(100);
-  // only the claims looked anything up: the board of the claimer
   st.fail = (_call, p) => p.includes(long);
   await refused(s.get(long), "no board", 404);
-  expect(st.calls).toBeGreaterThanOrEqual(calls);
+  expect(st.calls).toBe(calls);
 });
 
 test("bad input is refused and never thrown as anything else", async () => {
