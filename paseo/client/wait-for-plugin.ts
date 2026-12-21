@@ -6,14 +6,16 @@ export const PLUGIN_START_TIMEOUT_MS = 120_000;
 export const PLUGIN_RETRY_MS = 500;
 
 /**
- * What Paseo 0.18.0 answers while the plugin server or the daemon connection is not up yet. Errors from the plugin
- * server itself, such as a store that can't be opened, are real failures.
+ * What Paseo answers while the plugin server or the daemon connection is not up yet: the last one on 0.22.1, when the
+ * app starts before the daemon, the others on 0.18.0. Errors from the plugin server itself, such as a store that can't
+ * be opened, are real failures.
  */
 const NOT_UP_YET = [
   /\bPlugin is not available\b/,
   /\bPlugin service is unavailable\b/,
   /\bPlugin \S+ did not initialize\b/,
   /\bTransport not connected\b/,
+  /\bDaemon client closed\b/,
 ];
 
 export function pluginNotUpYet(error: unknown): boolean {
