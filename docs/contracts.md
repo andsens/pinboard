@@ -464,7 +464,8 @@ The plugin in `paseo/`, Paseo 0.18.0 or later; details in [paseo/README.md](../p
   directory, with the Node storage of the library.
 - **Tools**: attached to an interactive agent in `agent.open.before` with `defineAgentTool`, named
   `pinboard_<name>`; providers add their own prefix (`mcp__paseo__pinboard_pin_task` in Claude Code), so the texts
-  name the tools by `pinboard_`. The agent ID is the ID of the Paseo agent. An agent whose launch already has an MCP
+  name the tools by `pinboard_`. The agent ID is the ID of the Paseo agent. An agent whose provider takes no attached
+  tools (`request.capabilities.tools` is `false`) gets no tools and no rules. An agent whose launch already has an MCP
   server `pinboard` gets none, so it doesn't get a second set of tools and a second board. An agent that another
   agent started (the label `paseo.parent-agent-id`) gets no tools and no rules, unless the agent that created it set
   the label `pinboard.enabled=true`: what it needs from the user goes on the board of the agent that started it.

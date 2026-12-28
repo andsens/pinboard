@@ -45,23 +45,24 @@ hasn't seen. The settings screen sits under Settings > Plugins.
 
 ## Tools and instructions
 
-An interactive agent gets the twelve tools in `agent.open.before`, with two exceptions. One whose launch already has
-an MCP server named `pinboard`, the server of the core of earlier versions, would get a second set of tools and a
-second board. One that another agent started, which Paseo marks with the label `paseo.parent-agent-id`, reports to
-that agent, and nobody watches a board it would own: it gets no tools and no instructions unless the agent that created it set the
-label `pinboard.enabled=true` in `labels` of `create_agent`, as for a hand-off the user goes on to talk to. The
-instructions tell every agent with a pinboard so. The labels are read at each open, so an agent keeps what it had
-until it is opened again; a board such an agent owns from before stays, and an answer given on it is still sent.
-The tools are attached with `defineAgentTool` and named
-`pinboard_<name>` (`pinboard_pin_decision`, `pinboard_board_take`, ...). Providers spell attached tools their own way,
-`mcp__paseo__pinboard_pin_decision` in Claude Code, so the descriptions and the instructions name the tools by the
-`pinboard_` part, which is in all of them. A tool calls the library with the ID of the calling agent, so each pin
-lands on the board of the session that pinned it, and answers with the JSON the MCP server of the core gave, as text
-and as structured content; a mistake of the agent comes back as an error result. The input schemas of the library are
-JSON Schema; `z.fromJSONSchema` of the Zod that Paseo provides turns them into the Zod schemas `defineAgentTool`
-takes, and `tests/tools.test.ts` checks the round trip for every tool. Paseo checks the input against that schema
-before the tool runs, so a value of the wrong type, a field the tool doesn't know, or a `null` for a field that is
-left out is refused with the issues of the schema.
+An interactive agent gets the twelve tools in `agent.open.before`, with three exceptions. One whose provider doesn't
+take attached tools (`request.capabilities.tools` is `false`, Paseo 0.21 and later) gets neither tools nor
+instructions, which would describe tools it lacks. One whose launch already has an MCP server named `pinboard`, the
+server of the core of earlier versions, would get a second set of tools and a second board. One that another agent
+started, which Paseo marks with the label `paseo.parent-agent-id`, reports to that agent, and nobody watches a board
+it would own: it gets no tools and no instructions unless the agent that created it set the label
+`pinboard.enabled=true` in `labels` of `create_agent`, as for a hand-off the user goes on to talk to. The instructions
+tell every agent with a pinboard so. The labels are read at each open, so an agent keeps what it had until it is
+opened again; a board such an agent owns from before stays, and an answer given on it is still sent. The tools are
+attached with `defineAgentTool` and named `pinboard_<name>` (`pinboard_pin_decision`, `pinboard_board_take`, ...).
+Providers spell attached tools their own way, `mcp__paseo__pinboard_pin_decision` in Claude Code, so the descriptions
+and the instructions name the tools by the `pinboard_` part, which is in all of them. A tool calls the library with
+the ID of the calling agent, so each pin lands on the board of the session that pinned it, and answers with the JSON
+the MCP server of the core gave, as text and as structured content; a mistake of the agent comes back as an error
+result. The input schemas of the library are JSON Schema; `z.fromJSONSchema` of the Zod that Paseo provides turns them
+into the Zod schemas `defineAgentTool` takes, and `tests/tools.test.ts` checks the round trip for every tool. Paseo
+checks the input against that schema before the tool runs, so a value of the wrong type, a field the tool doesn't
+know, or a `null` for a field that is left out is refused with the issues of the schema.
 
 The same hook appends the instructions of the library to the system prompt (`appendSystemPrompt`), as they are.
 Opens for history get neither.

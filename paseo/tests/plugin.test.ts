@@ -16,6 +16,7 @@ type Request = {
   appendSystemPrompt?: string[];
   mcpServers: object;
   env: object;
+  capabilities?: { tools: boolean };
 };
 
 const cleanups: (() => Promise<void> | void)[] = [];
@@ -59,9 +60,9 @@ function plugin(state: string, agents = ["a1", "a2", "a3"]) {
   cleanups.push(stop);
   const context = { paseo };
 
-  const open = async (agentId: string, purpose = "interactive", mcpServers: object = {}, labels: Record<string, string> = {}) =>
+  const open = async (agentId: string, purpose = "interactive", mcpServers: object = {}, labels: Record<string, string> = {}, capabilities?: { tools: boolean }) =>
     (await hooks.get("agent.open.before")!(
-      { request: { agentId, purpose, labels, tools: [], mcpServers, env: {} } satisfies Request },
+      { request: { agentId, purpose, labels, tools: [], mcpServers, env: {}, capabilities } satisfies Request },
       context,
     )) as Request | undefined;
   /** Calls a tool as Paseo does: the input checked against the schema, then the tool with the calling agent. */
@@ -102,6 +103,14 @@ describe("agent.open.before", () => {
     expect(rules).not.toMatch(/MCP|server/);
     expect(request.tools.find((t) => t.name === "pinboard_pin_status")!.description).toContain("pinboard_pin_update");
     expect(await p.open("a1", "history")).toBeUndefined();
+  });
+
+  it("gives a provider without attached tools neither the tools nor the instructions", async () => {
+    const p = plugin(tempDir());
+    expect(await p.open("a1", "interactive", {}, {}, { tools: false })).toBeUndefined();
+    const request = (await p.open("a1", "interactive", {}, {}, { tools: true }))!;
+    expect(request.tools.map((t) => t.name)).toEqual(TOOL_NAMES.map((n) => `pinboard_${n}`));
+    expect(request.appendSystemPrompt).toHaveLength(1);
   });
 
   it("opens the store with the path separator of the platform", async () => {
