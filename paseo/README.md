@@ -45,7 +45,7 @@ hasn't seen. The settings screen sits under Settings > Plugins.
 
 ## Tools and instructions
 
-An interactive agent gets the twelve tools in `agent.open.before`, with two exceptions. One whose launch already has
+An interactive agent gets the twelve tools in `agent.open.before`, with three exceptions. One whose provider doesn't take attached tools (`request.capabilities.tools` is `false`, Paseo 0.21 and later) gets neither tools nor instructions, which would describe tools it lacks. One whose launch already has
 an MCP server named `pinboard`, the server of the core of earlier versions, would get a second set of tools and a
 second board. One that another agent started, which Paseo marks with the label `paseo.parent-agent-id`, reports to
 that agent, and nobody watches a board it would own: it gets no tools and no instructions unless the agent that created it set the

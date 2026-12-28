@@ -241,6 +241,8 @@ export default function contribute(server: PluginServerContext) {
   server.addHook("agent.open.before", async ({ request }, context) => {
     watch(context.paseo);
     if (request.purpose !== "interactive" || MCP_SERVER in request.mcpServers || !hasPinboard(request.labels)) return;
+    // Paseo before 0.21 sends no capabilities
+    if (request.capabilities?.tools === false) return;
     return {
       ...request,
       tools: [...request.tools, ...tools],
