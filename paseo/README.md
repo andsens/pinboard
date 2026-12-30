@@ -30,7 +30,8 @@ itself with the board library of `board/`, and gives the agents the pinboard too
 
 Surfaces (`index.client.tsx`): the composer pill "Pinboard" on each agent that owns a board opens the workspace panel
 `following-board` in a pane to the right of the chat (`client/placements.ts`) and leaves the focus in the chat. That
-panel has one tab per workspace and shows the board of the agent chat that had focus last (`client/follow.ts`). The
+panel has one tab per workspace and shows the board of the agent chat that had focus last (`client/follow.ts`, which
+remembers that chat outside the panel, since a phone mounts a tab only while it is among the last few shown). The
 Command Center item "Pinboard: this agent's board" does the same; two more open the following board in the Explorer,
 or the agent panel `board`, the board of that one agent, as a tab. Paseo before 0.19 has no workspace layout, and a
 phone has one pane: there the pill opens the agent panel as a tab. The panel draws the board with React

@@ -9,7 +9,7 @@ import {
 } from "@getpaseo/plugin/client";
 import { copyText, useToast } from "@getpaseo/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Text, View } from "react-native";
 import type { Link } from "../shared/board/types";
 import { storeRpc } from "../shared/contracts";
@@ -17,7 +17,7 @@ import { palette } from "./board/colors";
 import { NativeBoard } from "./board/native-board";
 import type { PinEnv } from "./board/pin-card";
 import { useBoard } from "./board/use-board";
-import { focusedAgent, shownAgent } from "./follow";
+import { focusedAgent, lastChats, shownAgent } from "./follow";
 import { linkAction } from "./links";
 import { waitForPlugin } from "./wait-for-plugin";
 
@@ -49,13 +49,11 @@ export function BoardPanel({ theme, layout, navigation, params }: PluginAgentPan
 
 /** One tab per workspace, showing the board of the agent chat the user was in last. */
 export function FollowingBoardPanel({ theme, layout, navigation, workspaceId }: PluginWorkspacePanelProps) {
+  const workspace = useWorkspaceLayout(workspaceId);
   const focused = useWorkspaceLayout(workspaceId, focusedAgent);
   const shown = useWorkspaceLayout(workspaceId, shownAgent);
-  const [last, setLast] = useState<string | null>(null);
-  useEffect(() => {
-    if (focused) setLast(focused);
-  }, [focused]);
-  const agentId = focused ?? last ?? shown;
+  useEffect(() => lastChats.watch(workspace), [workspace]);
+  const agentId = focused ?? lastChats.of(workspaceId) ?? shown;
   if (!agentId) return <Message theme={theme} text="The board of an agent shows here once its chat is in focus." />;
   return <Board key={agentId} theme={theme} layout={layout} navigation={navigation} agentId={agentId} />;
 }

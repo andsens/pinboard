@@ -1,5 +1,6 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { BoardPanel, FollowingBoardPanel } from "./client/board-panel";
+import { lastChats } from "./client/follow";
 import { ICON, PinWithDot } from "./client/pill-icon";
 import { type Placement, placeBoard } from "./client/placements";
 import { BoardPills, type PillTarget, followAgents, pillText } from "./client/session-pills";
@@ -26,10 +27,15 @@ export default function contribute(client: PluginClientContext) {
     // Device settings can only be read through a hook: a composer item reads the split side for the handlers below.
     client.addComposerItem({ id: "split-side", Component: SplitSideMirror });
   }
-  const place = (workspaceId: string, agentId: string, where: Placement) =>
-    arranges
+  const watchChats = (workspaceId: string) => {
+    if (arranges) lastChats.watch(client.workspaceLayout(workspaceId));
+  };
+  const place = (workspaceId: string, agentId: string, where: Placement) => {
+    watchChats(workspaceId);
+    return arranges
       ? placeBoard(client.workspaceLayout(workspaceId), agentId, where, where === "beside" ? splitSide() : undefined)
       : client.openPanel(BOARD_PANEL, { workspaceId, agentId });
+  };
   const commands: { where: Placement; title: string }[] = [
     { where: "beside", title: "Pinboard: this agent's board" },
     { where: "tab", title: "Pinboard: board as a tab" },
@@ -47,6 +53,7 @@ export default function contribute(client: PluginClientContext) {
   }
 
   const pills = new BoardPills((target) => {
+    watchChats(target.workspaceId);
     const open = () => place(target.workspaceId, target.agentId, "beside");
     const registration = client.addComposerPill({
       id: "pinboard",
@@ -80,5 +87,6 @@ export default function contribute(client: PluginClientContext) {
     release?.();
     stopAgents();
     pills.clear();
+    lastChats.clear();
   };
 }
